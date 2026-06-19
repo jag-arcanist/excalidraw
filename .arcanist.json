@@ -4,22 +4,41 @@
     "runner": "docker",
     "entry": {
       "type": "compose",
-      "files": ["docker-compose.yml"],
+      "files": [".arcanist/docker-compose.yml"],
       "service": "excalidraw"
     },
     "url": {
-      "hostPort": 3000,
+      "hostPort": 3360,
       "path": "/"
+    },
+    "portMapping": {
+      "containerPort": 80
     },
     "ready": {
       "path": "/",
-      "timeoutSeconds": 300
+      "timeoutSeconds": 180
     },
     "open": {
       "path": "/"
-    },
-    "e2e": {
-      "testCommand": "yarn test:app --run"
+    }
+  },
+  "verify": {
+    "test": {
+      "command": "yarn test:other && yarn test:code && yarn test:typecheck && yarn test:coverage --run",
+      "rules": [
+        {
+          "name": "onboarding-files",
+          "paths": [".arcanist.json", "ARCANIST.md", ".arcanist/**"],
+          "command": "bash .arcanist/verify/check-onboarding-files.sh"
+        },
+        {
+          "name": "frontend-monorepo",
+          "paths": ["package.json", "yarn.lock", "tsconfig.json", "vitest.config.mts", "setupTests.ts", "scripts/**", "packages/**", "excalidraw-app/**", "examples/**", "dev-docs/**", "public/**"],
+          "command": "yarn test:other && yarn test:code && yarn test:typecheck && yarn test:coverage --run"
+        }
+      ],
+      "timeoutSeconds": 3600,
+      "skipPaths": ["**/build/**", "**/dist/**", "**/coverage/**", "**/node_modules/**"]
     }
   }
 }
